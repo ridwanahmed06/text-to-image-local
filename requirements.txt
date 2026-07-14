@@ -1,0 +1,36 @@
+# ── Diffusers stack for the local text-to-image generator ──────────────────
+#
+# IMPORTANT: torch and torchvision are NOT listed here on purpose.
+# They MUST be installed separately from the PyTorch NIGHTLY cu128 index so
+# the RTX 5060 (Blackwell, sm_120) gets working CUDA kernels:
+#
+#   pip install --pre torch torchvision \
+#       --index-url https://download.pytorch.org/whl/nightly/cu128
+#
+# Do NOT add a plain `torch` here — pip would pull a stable wheel that lacks
+# sm_120 kernels and every generation would crash with
+# "CUDA error: no kernel image is available for execution on the device".
+# ───────────────────────────────────────────────────────────────────────────
+
+# diffusers 0.38+ is required for the FLUX GGUF path (FluxPipeline +
+# GGUFQuantizationConfig + FluxTransformer2DModel.from_single_file).
+diffusers>=0.38.0
+transformers>=4.44.0
+accelerate>=0.34.0
+safetensors>=0.4.5
+# gradio 5.x is required: gradio 4.x imports HfFolder from huggingface_hub,
+# which was removed in huggingface_hub 1.x (pulled in by transformers 5.x).
+gradio>=5.0,<6.0
+Pillow>=10.4.0
+
+# ── FLUX (--model flux) extras ─────────────────────────────────────────────
+# All pure-Python / pure-torch: no compiled CUDA quant kernels, so they install
+# cleanly on the Blackwell (sm_120) card without touching the nightly torch.
+#   gguf            : parse the pre-quantized Q4 FLUX transformer file
+#   optimum-quanto  : fp8-quantize the T5 text encoder so it fits 8 GB
+#   sentencepiece   : T5 tokenizer
+#   protobuf        : T5 config/tokenizer deserialization
+gguf>=0.10.0
+optimum-quanto>=0.2.6
+sentencepiece>=0.2.0
+protobuf>=4.25.0
